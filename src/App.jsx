@@ -36,7 +36,7 @@ const PAIRS = [
     ],
   },
   {
-    id: "USDJPY", label: "USD / JPY", flag: "🇺🇸🇯🇵", decimals: 2,
+    id: "USDJPY", label: "USD / JPY", flag: "🇺🇸🇯🇵", decimals: 3,
     tdSymbol: "USD/JPY",
     narrative: "The US–Japan yield gap still favors the dollar, but this pair is sensitive to intervention risk once it pushes into territory Japanese authorities have defended before.",
     news: [
@@ -63,7 +63,7 @@ const PAIRS = [
     ],
   },
   {
-    id: "USDPHP", label: "USD / PHP", flag: "🇺🇸🇵🇭", decimals: 2,
+    id: "USDPHP", label: "USD / PHP", flag: "🇺🇸🇵🇭", decimals: 3,
     tdSymbol: "USD/PHP",
     narrative: "The peso often tracks the broad-dollar tape more than local drivers, with BSP generally comfortable letting it move within a managed range.",
     news: [
@@ -263,13 +263,16 @@ export default function App() {
   });
 
   const spanMs = data.length > 1 ? data[data.length - 1].time - data[0].time : 0;
-  const yDomain = zoomedDomain([
-    data.map((d) => d.price),
-    data.map((d) => d.sma20),
-    data.map((d) => d.sma50),
-    data.map((d) => (d.bandLower != null && d.bandRange != null ? d.bandLower + d.bandRange : null)),
-    data.map((d) => d.bandLower),
-  ]);
+  // zoom to price + moving averages only — the trend band can be wider than
+  // the actual price range and, if included, stretches the axis back out
+  const yDomain = zoomedDomain(
+    [
+      data.map((d) => d.price),
+      data.map((d) => d.sma20),
+      data.map((d) => d.sma50),
+    ],
+    0.08
+  );
 
   const swingSlice = closes.slice(-30);
   const swingHigh = swingSlice.length ? Math.max(...swingSlice) : null;
