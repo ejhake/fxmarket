@@ -147,10 +147,14 @@ export default function App() {
 
   const fetchQuotes = useCallback(async () => {
     try {
-      const res = await fetch("/.netlify/functions/quote");
+      // only pay the extra DXY-basket credits when that tab is actually open
+      const needsDxy = activeId === "DXY";
+      const res = await fetch(`/.netlify/functions/quote${needsDxy ? "?dxy=true" : ""}`);
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Quote fetch failed");
-      setQuotes(json.quotes);
+      // merge rather than replace, so DXY's last known value survives polls
+      // taken while a different tab is open (and thus DXY wasn't requested)
+      setQuotes((prev) => ({ ...prev, ...json.quotes }));
       setLastFetch(Date.now());
       setError(null);
 
@@ -172,7 +176,7 @@ export default function App() {
     } catch (err) {
       setError(err.message || String(err));
     }
-  }, []);
+  }, [activeId]);
 
   const fetchHistoryFor = useCallback(async (p) => {
     if (historyLoaded.current.has(p.id)) return;
