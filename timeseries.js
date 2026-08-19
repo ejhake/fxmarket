@@ -7,7 +7,7 @@ function toEpoch(datetimeStr) {
   return new Date(datetimeStr.replace(" ", "T")).getTime();
 }
 
-exports.handler = async function (event) {
+export async function handler(event) {
   const apiKey = process.env.TWELVE_DATA_API_KEY;
   if (!apiKey) {
     return {
@@ -67,4 +67,4 @@ exports.handler = async function (event) {
   } catch (err) {
     return { statusCode: 502, body: JSON.stringify({ error: String(err) }) };
   }
-};
+}
