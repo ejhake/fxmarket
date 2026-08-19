@@ -31,7 +31,7 @@ function computeDXY(p) {
   );
 }
 
-exports.handler = async function () {
+export async function handler() {
   const apiKey = process.env.TWELVE_DATA_API_KEY;
   if (!apiKey) {
     return {
@@ -90,4 +90,4 @@ exports.handler = async function () {
   } catch (err) {
     return { statusCode: 502, body: JSON.stringify({ error: String(err) }) };
   }
-};
+}
